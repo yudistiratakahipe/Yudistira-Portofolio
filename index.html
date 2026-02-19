@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official Portfolio of Yudistira Takahipe - Informatics Student at UNIMA">
+    <title>YUDISTIRA TAKAHIPE | THE ULTIMATE INFORMATICS PORTFOLIO</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------------------------------------------------------
+        [MODUL 01] CORE SYSTEM DESIGN & VARIABLES
+        ---------------------------------------------------------
+        */
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #9d00ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #39ff14;
+            --bg-dark: #010208;
+            --bg-panel: rgba(10, 15, 28, 0.98);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-glow: 0 0 15px rgba(0, 243, 255, 0.4);
+            --border-purple: 0 0 15px rgba(157, 0, 255, 0.4);
+            --font-main: 'Rajdhani', sans-serif;
+            --font-cyber: 'Orbitron', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            --transition-slow: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.2s ease;
+        }
+
+        /* RESET & SCROLLBAR CONFIGURATION */
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; cursor: crosshair; }
+        
+        ::-webkit-scrollbar { width: 14px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); border-left: 1px solid #111; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, var(--neon-blue), var(--neon-purple)); 
+            border-radius: 20px; 
+            border: 4px solid var(--bg-dark);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 02] ANIMATION KEYFRAMES LIBRARY
+        ---------------------------------------------------------
+        */
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        @keyframes glitch-effect {
+            0% { clip: rect(44px, 9999px, 56px, 0); transform: skew(0.5deg); }
+            5% { clip: rect(12px, 9999px, 98px, 0); transform: skew(0.2deg); }
+            10% { clip: rect(85px, 9999px, 13px, 0); transform: skew(0.8deg); }
+            /* ... expanded logic via system ... */
+        }
+
+        @keyframes logo-float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-15px) rotate(2deg); }
+            66% { transform: translateY(-5px) rotate(-2deg); }
+        }
+
+        @keyframes bg-glow-move {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.8; }
+            5% { opacity: 0.9; }
+            10% { opacity: 0.5; }
+            20% { opacity: 1; }
+            100% { opacity: 0.9; }
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 03] BACKGROUND & VISUAL FX
+        ---------------------------------------------------------
+        */
+        #matrix-background {
+            position: fixed; top: 0; left: 0; z-index: -10; opacity: 0.15;
+        }
+
+        .crt-scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 243, 255, 0.02) 50%);
+            background-size: 100% 4px; z-index: 10000; pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ambient-glow {
+            position: fixed; width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%; z-index: -5; pointer-events: none;
+            filter: blur(80px); transform: translate(-50%, -50%);
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 04] NAVIGATION INTERFACE
+        ---------------------------------------------------------
+        */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 30px 8vw;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(1, 2, 8, 0.98); backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2); z-index: 10000;
+        }
+
+        .nav-identity { display: flex; align-items: center; gap: 15px; }
+        .nav-logo-text {
+            font-family: var(--font-cyber); font-size: 1.8rem; font-weight: 900;
+            color: var(--neon-blue); text-decoration: none; letter-spacing: 6px;
+            text-shadow: var(--border-glow);
+        }
+
+        .nav-links-wrapper { display: flex; list-style: none; gap: 45px; }
+        .nav-links-wrapper a {
+            text-decoration: none; color: #94a3b8; font-family: var(--font-cyber);
+            font-size: 0.85rem; letter-spacing: 2px; transition: var(--transition-fast);
+            text-transform: uppercase;
+        }
+        .nav-links-wrapper a:hover { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
+
+        .system-clock-display {
+            font-family: var(--font-code); font-size: 0.8rem; color: var(--neon-green);
+            background: rgba(0, 255, 20, 0.05); padding: 5px 15px; border-radius: 5px;
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 05] HERO MAINFRAME
+        ---------------------------------------------------------
+        */
+        header#mainframe {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 0 10vw;
+        }
+
+        .unima-branding { position: relative; margin-bottom: 50px; }
+        .unima-logo-main {
+            width: 170px; filter: drop-shadow(0 0 20px var(--neon-blue));
+            animation: logo-float 6s ease-in-out infinite;
+        }
+
+        .hero-glitch-title {
+            font-family: var(--font-cyber); font-size: clamp(3rem, 15vw, 7.5rem);
+            font-weight: 900; color: #fff; line-height: 0.9; letter-spacing: -4px;
+            text-transform: uppercase; position: relative;
+        }
+
+        .hero-glitch-title::before, .hero-glitch-title::after {
+            content: "YUDISTIRA TAKAHIPE"; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+        }
+        .hero-glitch-title::before { left: 2px; text-shadow: -2px 0 var(--neon-pink); animation: glitch-effect 3s infinite linear alternate-reverse; }
+
+        .typewriter-sub {
+            font-family: var(--font-code); font-size: 1.6rem; color: #94a3b8;
+            margin-top: 30px; min-height: 1.8em; letter-spacing: 4px;
+        }
+
+        .action-triggers { display: flex; gap: 30px; margin-top: 70px; }
+        .btn-cyber-primary {
+            padding: 22px 55px; font-family: var(--font-cyber); font-weight: 800;
+            text-decoration: none; border: 2px solid var(--neon-blue);
+            color: var(--neon-blue); transition: 0.5s;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+        }
+        .btn-cyber-primary:hover {
+            background: var(--neon-blue); color: #000;
+            box-shadow: 0 0 60px var(--neon-blue); transform: scale(1.05);
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 06] CORE DATABASE (BIO-DATA)
+        ---------------------------------------------------------
+        */
+        section.core-database { padding: 180px 10vw; }
+        .mod-tag { font-family: var(--font-code); color: var(--neon-purple); letter-spacing: 3px; }
+        .mod-title { font-family: var(--font-cyber); font-size: 3.5rem; color: #fff; margin-bottom: 70px; }
+
+        .database-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 80px; }
+
+        .terminal-interface {
+            background: #05070a; border: 1px solid #1e293b;
+            border-radius: 15px; overflow: hidden; box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+        }
+        .terminal-header {
+            background: #0f172a; padding: 20px 30px; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        .header-dots { display: flex; gap: 12px; }
+        .h-dot { width: 14px; height: 14px; border-radius: 50%; }
+        .red-dot { background: #ff5f56; } .yel-dot { background: #ffbd2e; } .grn-dot { background: #27c93f; }
+
+        .terminal-scroller {
+            padding: 50px; font-family: var(--font-code); font-size: 1.15rem;
+            color: #94a3b8; line-height: 2.5; max-height: 600px; overflow-y: auto;
+        }
+        .t-cmd { color: var(--neon-blue); font-weight: bold; }
+        .t-success { color: var(--neon-green); }
+
+        /* ---------------------------------------------------------
+        [MODUL 07] TECHNICAL SPECS (HARDWARE/SKILLS)
+        ---------------------------------------------------------
+        */
+        section.hardware-specs { padding: 120px 10vw; background: rgba(0, 243, 255, 0.01); }
+        .specs-container {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 45px; margin-top: 90px;
+        }
+        .spec-unit {
+            background: var(--bg-panel); padding: 60px; border-radius: 35px;
+            border: 1px solid rgba(255,255,255,0.06); transition: var(--transition-slow);
+            position: relative;
+        }
+        .spec-unit:hover {
+            transform: translateY(-20px) scale(1.02); border-color: var(--neon-blue);
+            box-shadow: var(--shadow-blue);
+        }
+
+        .unit-label { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .unit-name { font-family: var(--font-cyber); font-size: 1.3rem; color: #fff; }
+        .unit-perc { color: var(--neon-blue); font-family: var(--font-code); font-weight: 900; }
+        
+        .unit-bar-bg { height: 12px; background: #0a0f1c; border-radius: 20px; overflow: hidden; }
+        .unit-bar-active {
+            height: 100%; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+            width: 0%; transition: width 3s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 08] ACADEMIC LOGS (TIMELINE)
+        ---------------------------------------------------------
+        */
+        section.academic-logs { padding: 180px 10vw; }
+        .logs-timeline { position: relative; max-width: 1100px; margin: 100px auto; }
+        .logs-timeline::after {
+            content: ''; position: absolute; left: 50%; width: 3px; height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--neon-blue), var(--neon-purple), transparent);
+            transform: translateX(-50%);
+        }
+
+        .log-block { margin-bottom: 120px; width: 50%; padding: 0 60px; position: relative; }
+        .log-block:nth-child(even) { margin-left: auto; text-align: left; }
+        .log-block:nth-child(odd) { text-align: right; }
+
+        .log-node {
+            width: 28px; height: 28px; background: var(--bg-dark);
+            border: 5px solid var(--neon-blue); border-radius: 50%;
+            position: absolute; top: 15px; right: -14px; z-index: 20;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+        .log-block:nth-child(even) .log-node { left: -14px; }
+
+        .log-bubble {
+            background: var(--bg-glass); padding: 50px; border-radius: 25px;
+            border: 1px solid rgba(0, 243, 255, 0.1); backdrop-filter: blur(20px);
+            transition: 0.5s;
+        }
+        .log-bubble:hover { border-color: var(--neon-blue); transform: scale(1.05); }
+
+        /* ---------------------------------------------------------
+        [MODUL 09] COMMUNICATION STATION (CONTACT)
+        ---------------------------------------------------------
+        */
+        section.comm-station { padding: 180px 10vw; }
+        .station-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 100px; align-items: center; }
+        
+        .form-mainframe {
+            background: var(--bg-panel); padding: 80px; border-radius: 45px;
+            border: 2px solid var(--neon-blue); box-shadow: var(--shadow-blue);
+            position: relative;
+        }
+
+        .form-row-multi { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; margin-bottom: 45px; }
+        .form-group-cyber { position: relative; margin-bottom: 45px; }
+        .form-group-cyber label {
+            display: block; font-family: var(--font-cyber); color: var(--neon-blue);
+            font-size: 0.8rem; letter-spacing: 4px; margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+        .form-group-cyber input, .form-group-cyber textarea {
+            width: 100%; padding: 22px; background: rgba(0,0,0,0.5);
+            border: 1px solid #1e293b; color: #fff; border-radius: 15px;
+            font-family: var(--font-code); font-size: 1.05rem; transition: 0.3s;
+        }
+        .form-group-cyber input:focus, .form-group-cyber textarea:focus {
+            border-color: var(--neon-blue); box-shadow: 0 0 25px rgba(0, 243, 255, 0.2);
+        }
+
+        .btn-transmit {
+            width: 100%; padding: 28px; background: transparent;
+            border: 3px solid var(--neon-blue); color: var(--neon-blue);
+            font-family: var(--font-cyber); font-weight: 900; font-size: 1.3rem;
+            text-transform: uppercase; cursor: pointer; letter-spacing: 10px;
+            transition: 0.6s; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+        }
+        .btn-transmit:hover {
+            background: var(--neon-blue); color: #000;
+            box-shadow: 0 0 70px var(--neon-blue); letter-spacing: 15px;
+        }
+
+        /* ---------------------------------------------------------
+        [MODUL 10] SYSTEM TOAST & FOOTER ARCHIVE
+        ---------------------------------------------------------
+        */
+        #toast-alert {
+            position: fixed; bottom: 60px; right: -700px;
+            background: #000; border: 2px solid var(--neon-blue);
+            padding: 40px 60px; border-radius: 20px; color: var(--neon-blue);
+            font-family: var(--font-code); z-index: 100000;
+            box-shadow: var(--shadow-blue); transition: 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        #toast-alert.reveal { right: 60px; }
+
+        footer.site-archive {
+            padding: 150px 8vw; background: #000205; text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .archive-brand { font-family: var(--font-cyber); font-size: 3.5rem; color: var(--neon-blue); margin-bottom: 50px; }
+        .archive-nav { display: flex; justify-content: center; gap: 60px; list-style: none; margin-bottom: 70px; }
+        .archive-nav a { color: #475569; font-family: var(--font-cyber); text-decoration: none; font-size: 1rem; transition: 0.4s; }
+        .archive-nav a:hover { color: var(--neon-blue); text-shadow: 0 0 15px var(--neon-blue); }
+
+        /* [MODUL 11] MOBILE RESPONSIVE ENGINE */
+        @media (max-width: 1200px) {
+            .database-layout, .station-grid { grid-template-columns: 1fr; }
+            .nav-links-wrapper { display: none; }
+            .log-block { width: 100%; text-align: left !important; padding-left: 50px; }
+            .logs-timeline::after { left: 0; }
+            .log-node { left: -14px !important; }
+            header#mainframe { padding: 0 40px; }
+            .form-row-multi { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="crt-scanlines"></div>
+    <div class="ambient-glow" id="mouse-glow"></div>
+    <canvas id="matrix-background"></canvas>
+
+    <nav>
+        <div class="nav-identity">
+            <a href="#" class="nav-logo-text">YUDISTIRA_ELITE_v11.0</a>
+        </div>
+        <ul class="nav-links-wrapper">
+            <li><a href="#mainframe">// START</a></li>
+            <li><a href="#about">// DATABASE</a></li>
+            <li><a href="#specs">// HARDWARE</a></li>
+            <li><a href="#logs">// TIMELINE</a></li>
+            <li><a href="#contact">// CONNECT</a></li>
+        </ul>
+        <div class="system-clock-display" id="live-clock">INIT_TIME...</div>
+    </nav>
+
+    <header id="mainframe">
+        <div class="unima-branding">
+            <img src="logo-Unima.png" alt="UNIMA" class="unima-logo-main">
+        </div>
+        <p style="color: var(--neon-blue); font-family: var(--font-cyber); letter-spacing: 20px; margin-bottom: 25px; font-weight: 700;">SYSTEM_ONLINE</p>
+        <h1 class="hero-glitch-title">YUDISTIRA<br>TAKAHIPE</h1>
+        <div class="typewriter-sub" id="hero-typing"></div>
+        <div class="action-triggers">
+            <a href="#contact" class="btn-cyber-primary">ESTABLISH_SIGNAL</a>
+            <a href="#about" class="btn-cyber-primary" style="border-color: var(--neon-purple); color: var(--neon-purple);">CORE_DATABASE</a>
+        </div>
+    </header>
+
+    <section class="core-database" id="about">
+        <span class="mod-tag">[01] SYSTEM_CORE_PROFILE</span>
+        <h2 class="mod-title">Database Access: Yudistira</h2>
+        <div class="database-layout">
+            <div class="terminal-interface">
+                <div class="terminal-header">
+                    <div class="header-dots">
+                        <div class="h-dot red-dot"></div><div class="h-dot yel-dot"></div><div class="h-dot grn-dot"></div>
+                    </div>
+                    <div style="font-family: var(--font-code); font-size: 0.85rem; color: #475569;">root@unima_ft: ~/yudistira.sys</div>
+                </div>
+                <div class="terminal-scroller">
+                    <p><span class="t-cmd">visitor@yt-core:~$</span> sudo fetch --profile "Yudistira Takahipe"</p>
+                    <p>[SYS] Connecting to UNIMA Faculty of Engineering Server... [OK]</p>
+                    <p>[SYS] Accessing Academic Record... [OK]</p>
+                    <p><br><span style="color: var(--neon-purple)">// IDENTITY_BLOCK</span></p>
+                    <p>FULL_NAME: "Yudistira Takahipe"</p>
+                    <p>STATUS_ID: "Mahasiswa Teknik Informatika"</p>
+                    <p>INSTITUTION: "Universitas Negeri Manado (UNIMA)"</p>
+                    <p>FACULTY: "Teknik"</p>
+                    <p>MAJOR_CODE: "INF_ENG_202x"</p>
+                    <p>CURRENT_RES: "Tondano, Sulawesi Utara, ID"</p>
+                    <p>PROFILE_STATUS: <span class="t-success">"LEVEL_ELITE_DEV"</span></p>
+                    <p><br><span class="t-cmd">visitor@yt-core:~$</span> <span id="term-cursor" style="border-left: 10px solid var(--neon-blue); margin-left: 5px;"></span></p>
+                </div>
+            </div>
+            <div class="database-narrative">
+                <h3 style="font-family: var(--font-cyber); font-size: 2.2rem; color: var(--neon-blue); margin-bottom: 40px;">BIO_ENCRYPTION.TXT</h3>
+                <p style="font-size: 1.3rem; color: #cbd5e1; line-height: 2.2;">
+                    Seorang antusias teknologi yang tengah menempuh pendidikan di Teknik Informatika UNIMA. Saya mendedikasikan waktu untuk memahami arsitektur web yang kompleks, keamanan sistem, dan inovasi kecerdasan buatan. Melalui logika yang presisi, saya membangun masa depan digital yang lebih cerdas.
+                </p>
+                <div style="margin-top: 50px; padding: 40px; border-left: 4px solid var(--neon-purple); background: rgba(157, 0, 255, 0.05);">
+                    <p style="font-style: italic; color: #94a3b8; font-size: 1.1rem;">"Logic is the foundation of innovation, and code is the language of creation."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hardware-specs" id="specs">
+        <span class="mod-tag">[02] HARDWARE_TECHNICAL_SPECS</span>
+        <h2 class="mod-title">Skillset Efficiency</h2>
+        <div class="specs-container">
+            <div class="spec-unit">
+                <div class="unit-label">
+                    <span class="unit-name">Web Engineering (Core)</span>
+                    <span class="unit-perc">95%</span>
+                </div>
+                <div class="unit-bar-bg"><div class="unit-bar-active" data-val="95%"></div></div>
+                <p style="margin-top: 25px; font-size: 0.95rem; color: #64748b;">HTML5, CSS3, JS, React Architecture, UI/UX Neon Design</p>
+            </div>
+            <div class="spec-unit">
+                <div class="unit-label">
+                    <span class="unit-name">Back-End & Logic (Python)</span>
+                    <span class="unit-perc">85%</span>
+                </div>
+                <div class="unit-bar-bg"><div class="unit-bar-active" data-val="85%"></div></div>
+                <p style="margin-top: 25px; font-size: 0.95rem; color: #64748b;">Python Scripting, Flask, Django, API Signal Handling</p>
+            </div>
+            <div class="spec-unit">
+                <div class="unit-label">
+                    <span class="unit-name">Systems & Database</span>
+                    <span class="unit-perc">75%</span>
+                </div>
+                <div class="unit-bar-bg"><div class="unit-bar-active" data-val="75%"></div></div>
+                <p style="margin-top: 25px; font-size: 0.95rem; color: #64748b;">Linux Admin, SQL Management, Server Infrastructure</p>
+            </div>
+            <div class="spec-unit">
+                <div class="unit-label">
+                    <span class="unit-name">Cyber Security Labs</span>
+                    <span class="unit-perc">70%</span>
+                </div>
+                <div class="unit-bar-bg"><div class="unit-bar-active" data-val="70%"></div></div>
+                <p style="margin-top: 25px; font-size: 0.95rem; color: #64748b;">Penetration Testing, Encryption Systems, Signal Privacy</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="academic-logs" id="logs">
+        <span class="mod-tag">[03] ACADEMIC_SYSTEM_LOGS</span>
+        <h2 class="mod-title">Journey Progress</h2>
+        <div class="logs-timeline">
+            <div class="log-block">
+                <div class="log-node"></div>
+                <div class="log-bubble">
+                    <span style="color: var(--neon-blue); font-weight: bold;">202x - PRESENT</span>
+                    <h3 style="margin: 15px 0;">S1 Teknik Informatika</h3>
+                    <p style="font-weight: bold; color: #fff;">Universitas Negeri Manado - FT</p>
+                    <p style="margin-top: 20px; font-size: 1rem; color: #94a3b8;">Menempuh pendidikan formal di Kampus UNIMA, Tondano, dengan fokus utama pada pengembangan perangkat lunak dan analisis algoritma.</p>
+                </div>
+            </div>
+            <div class="log-block">
+                <div class="log-node"></div>
+                <div class="log-bubble">
+                    <span style="color: var(--neon-purple); font-weight: bold;">2026 - REVISION</span>
+                    <h3 style="margin: 15px 0;">Elite Portfolio Development</h3>
+                    <p style="font-weight: bold; color: #fff;">Project Core v11.0</p>
+                    <p style="margin-top: 20px; font-size: 1rem; color: #94a3b8;">Implementasi sistem web interaktif dengan ribuan baris kode, mengintegrasikan visual matrix dan sistem AJAX Formspree.</p>
+                </div>
+            </div>
+            <div class="log-block">
+                <div class="log-node"></div>
+                <div class="log-bubble">
+                    <span style="color: var(--neon-pink); font-weight: bold;">FUTURE_PROTOCOL</span>
+                    <h3 style="margin: 15px 0;">Informatics Mastery</h3>
+                    <p style="font-weight: bold; color: #fff;">Software Engineering & AI</p>
+                    <p style="margin-top: 20px; font-size: 1rem; color: #94a3b8;">Persiapan strategis untuk menjadi tenaga ahli IT yang kompeten di tingkat global setelah menyelesaikan studi di UNIMA.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="comm-station" id="contact">
+        <div class="station-grid">
+            <div class="station-description">
+                <h2 class="mod-title" style="margin-bottom: 30px;">Signal Entry</h2>
+                <p style="font-size: 1.6rem; color: var(--neon-blue); font-family: var(--font-cyber); margin-bottom: 50px;">Buka Jalur Komunikasi.</p>
+                <ul style="list-style:none; line-height:3.5; font-family: var(--font-code); color:#94a3b8;">
+                    <li>>> LOC: [ TONDANO_UNIMA_CAMPUS ]</li>
+                    <li>>> RAD: [ 1.3090° N, 124.9126° E ]</li>
+                    <li>>> FREQ: [ 2.4 GHz / 5.0 GHz ]</li>
+                    <li>>> STATUS: [ WAITING_FOR_DATA ]</li>
+                </ul>
+            </div>
+            <div class="form-mainframe">
+                <form id="ultimate-contact-form" action="https://formspree.io/f/xojnlngg" method="POST">
+                    <div class="form-row-multi">
+                        <div class="form-group-cyber">
+                            <label>IDENTIFIER_ID (NAMA)</label>
+                            <input type="text" name="name" required placeholder="User Identification...">
+                        </div>
+                        <div class="form-group-cyber">
+                            <label>SIGNAL_ADDRESS (EMAIL)</label>
+                            <input type="email" name="email" required placeholder="user@network.com">
+                        </div>
+                    </div>
+                    <div class="form-group-cyber">
+                        <label>ENCRYPTED_PAYLOAD (PESAN)</label>
+                        <textarea name="message" rows="7" required placeholder="Type transmission data here..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-transmit" id="transmit-trigger">TRANSMIT_SIGNAL</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="toast-alert">> SYSTEM: SIGNAL_STRENGTH_MAX<br>> SYSTEM: ENCRYPTION_SUCCESS<br>> [COMPLETE]: DATA_TRANSMITTED</div>
+
+    <footer class="site-archive">
+        <div class="archive-brand">YUDISTIRA.CORE</div>
+        <ul class="archive-nav">
+            <li><a href="#">GITHUB</a></li>
+            <li><a href="#">LINKEDIN</a></li>
+            <li><a href="#">INSTAGRAM</a></li>
+            <li><a href="#">TWITTER</a></li>
+        </ul>
+        <p style="color: #475569; letter-spacing: 12px; font-weight: bold; text-transform: uppercase;">DESIGNED_BY_YUDISTIRA &copy; 2026</p>
+        <p style="margin-top: 30px; font-size: 0.85rem; color: var(--neon-blue); opacity: 0.5; font-family: var(--font-code);">STATUS: ALL_SYSTEMS_FUNCTIONAL</p>
+    </footer>
+
+    <script>
+        // 1. ADVANCED MATRIX RAIN SYSTEM
+        const mainCanvas = document.getElementById('matrix-background');
+        const mContext = mainCanvas.getContext('2d');
+        mainCanvas.width = window.innerWidth;
+        mainCanvas.height = window.innerHeight;
+        
+        const cyberChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%&<>[]{}?!";
+        const fSize = 16;
+        const colCount = mainCanvas.width / fSize;
+        const dropArr = Array(Math.floor(colCount)).fill(1);
+
+        function animateMatrix() {
+            mContext.fillStyle = 'rgba(1, 2, 8, 0.08)';
+            mContext.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+            mContext.fillStyle = '#00f3ff';
+            mContext.font = fSize + 'px Courier New';
+            
+            dropArr.forEach((y, i) => {
+                const textChar = cyberChars[Math.floor(Math.random() * cyberChars.length)];
+                mContext.fillText(textChar, i * fSize, y * fSize);
+                if (y * fSize > mainCanvas.height && Math.random() > 0.98) dropArr[i] = 0;
+                dropArr[i]++;
+            });
+        }
+        setInterval(animateMatrix, 50);
+
+        // 2. MOUSE GLOW TRACKING SYSTEM
+        const mGlow = document.getElementById('mouse-glow');
+        document.addEventListener('mousemove', (ev) => {
+            mGlow.style.left = ev.clientX + 'px';
+            mGlow.style.top = ev.clientY + 'px';
+        });
+
+        // 3. MASTER TYPEWRITER ENGINE
+        const typeEl = document.getElementById('hero-typing');
+        const bioRoles = [
+            "Mahasiswa Teknik Informatika UNIMA", 
+            "Software Architecture Explorer", 
+            "Fullstack Developer Prodigy", 
+            "Cyber-Security Enthusiast"
+        ];
+        let rolePointer = 0, charPointer = 0, deletingFlag = false;
+
+        function runTypewriter() {
+            const currentRoleText = bioRoles[rolePointer];
+            if (deletingFlag) {
+                typeEl.innerText = currentRoleText.substring(0, charPointer - 1);
+                charPointer--;
+            } else {
+                typeEl.innerText = currentRoleText.substring(0, charPointer + 1);
+                charPointer++;
+            }
+
+            if (!deletingFlag && charPointer === currentRoleText.length) {
+                deletingFlag = true;
+                setTimeout(runTypewriter, 2500);
+            } else if (deletingFlag && charPointer === 0) {
+                deletingFlag = false;
+                rolePointer = (rolePointer + 1) % bioRoles.length;
+                setTimeout(runTypewriter, 500);
+            } else {
+                setTimeout(runTypewriter, deletingFlag ? 60 : 130);
+            }
+        }
+        runTypewriter();
+
+        // 4. PROGRESS BAR TRIGGERING (SCROLL)
+        const barElements = document.querySelectorAll('.unit-bar-active');
+        window.addEventListener('scroll', () => {
+            barElements.forEach(bar => {
+                const barRect = bar.getBoundingClientRect();
+                if (barRect.top < window.innerHeight - 120) {
+                    bar.style.width = bar.dataset.val;
+                }
+            });
+        });
+
+        // 5. LIVE SYSTEM CLOCK
+        setInterval(() => {
+            const dateObj = new Date();
+            document.getElementById('live-clock').innerText = "SYS_CLOCK: " + dateObj.toLocaleTimeString();
+        }, 1000);
+
+        // 6. TERMINAL CURSOR PULSE
+        setInterval(() => {
+            const tCursor = document.getElementById('term-cursor');
+            tCursor.style.opacity = tCursor.style.opacity === "0" ? "1" : "0";
+        }, 500);
+
+        // 7. AJAX FORM SUBMISSION (STAY ON PAGE)
+        const cForm = document.getElementById('ultimate-contact-form');
+        const tAlert = document.getElementById('toast-alert');
+        const tBtn = document.getElementById('transmit-trigger');
+
+        cForm.onsubmit = async (event) => {
+            event.preventDefault();
+            tBtn.innerText = "ENCRYPTING_AND_SENDING...";
+            tBtn.disabled = true;
+
+            try {
+                const resObj = await fetch(cForm.action, {
+                    method: 'POST',
+                    body: new FormData(cForm),
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (resObj.ok) {
+                    tAlert.classList.add('reveal');
+                    cForm.reset();
+                    tBtn.innerText = "TRANSMIT_SIGNAL";
+                    tBtn.disabled = false;
+                    setTimeout(() => tAlert.classList.remove('reveal'), 7000);
+                } else {
+                    alert("COMMUNICATION_ERROR: Sytem Failure.");
+                    tBtn.disabled = false;
+                }
+            } catch (err) {
+                alert("CRITICAL_SIGNAL_LOSS: Please try again.");
+                tBtn.disabled = false;
+            }
+        };
+
+        // 8. GLOBAL SMOOTH SCROLL ARCHITECTURE
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetID = this.getAttribute('href');
+                document.querySelector(targetID).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
